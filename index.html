@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OwlRd — Official App Download</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* --- NIGHT SKY BACKGROUND ELEMENTS --- */
+    .sky-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* Glowing Crescent Moon */
+    .moon {
+      position: absolute;
+      top: 10%;
+      right: 14%;
+      width: 75px;
+      height: 75px;
+      border-radius: 50%;
+      box-shadow: -15px 12px 0 0 #fef08a;
+      filter: drop-shadow(0 0 18px rgba(254, 240, 138, 0.45));
+      opacity: 0.9;
+    }
+
+    /* Twinkling Stars */
+    .stars {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        radial-gradient(1.5px 1.5px at 15% 20%, #ffffff, transparent),
+        radial-gradient(2px 2px at 35% 12%, #e2e8f0, transparent),
+        radial-gradient(1px 1px at 55% 28%, #ffffff, transparent),
+        radial-gradient(2px 2px at 78% 18%, #cbd5e1, transparent),
+        radial-gradient(1.5px 1.5px at 88% 42%, #ffffff, transparent),
+        radial-gradient(1px 1px at 22% 65%, #e2e8f0, transparent),
+        radial-gradient(2px 2px at 64% 72%, #ffffff, transparent),
+        radial-gradient(1.5px 1.5px at 42% 82%, #cbd5e1, transparent);
+      animation: twinkle 4s infinite alternate ease-in-out;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; }
+      100% { opacity: 1; }
+    }
+
+    /* Flying Black Owl Silhouette */
+    .owl-flight-path {
+      position: absolute;
+      top: 18%;
+      left: -180px;
+      width: 140px;
+      height: 90px;
+      animation: flyAcross 18s linear infinite;
+    }
+
+    .owl-svg {
+      width: 100%;
+      height: 100%;
+      fill: #030407; /* Pure dark silhouette */
+      filter: drop-shadow(0 0 8px rgba(148, 163, 184, 0.18)); /* Subtle moonlight rim */
+    }
+
+    .wing-left {
+      transform-origin: 70px 48px;
+      animation: flapLeft 0.75s infinite alternate ease-in-out;
+    }
+
+    .wing-right {
+      transform-origin: 70px 48px;
+      animation: flapRight 0.75s infinite alternate ease-in-out;
+    }
+
+    @keyframes flyAcross {
+      0% {
+        transform: translate(0, 20px) scale(0.85);
+      }
+      50% {
+        transform: translate(calc(50vw + 90px), -25px) scale(1);
+      }
+      100% {
+        transform: translate(calc(100vw + 220px), 10px) scale(0.9);
+      }
+    }
+
+    @keyframes flapLeft {
+      0% { transform: rotate(-18deg) scaleY(0.85); }
+      100% { transform: rotate(22deg) scaleY(1.1); }
+    }
+
+    @keyframes flapRight {
+      0% { transform: rotate(18deg) scaleY(0.85); }
+      100% { transform: rotate(-22deg) scaleY(1.1); }
+    }
+
+    /* --- NAVIGATION BAR (3 PAGES) --- */
+    header {
+      position: relative;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #f8fafc;
+    }
+
+    nav {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .nav-item {
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .nav-item.active {
+      background: #3b82f6;
+      color: #ffffff;
+    }
+
+    .nav-item.disabled {
+      background: rgba(255, 255, 255, 0.04);
+      color: #64748b;
+      cursor: not-allowed;
+      border: 1px dashed rgba(255, 255, 255, 0.1);
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      background: rgba(100, 116, 139, 0.25);
+      color: #94a3b8;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    /* --- MAIN 3-COLUMN LAYOUT (AD | DOWNLOAD | AD) --- */
+    .main-container {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 220px 1fr 220px;
+      gap: 1.5rem;
+      max-width: 1200px;
+      width: 100%;
+      margin: 2rem auto;
+      padding: 0 1.25rem;
+      align-items: center;
+    }
+
+    /* Ad Panels */
+    .ad-panel {
+      height: 440px;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(8px);
+      border: 1px dashed rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1rem;
+      color: #64748b;
+      font-size: 0.85rem;
+    }
+
+    .ad-panel span {
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 0.35rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+    }
+
+    /* Center Download Card */
+    .download-card {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 3rem 2rem;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .download-card h1 {
+      font-size: 2.1rem;
+      margin-bottom: 0.75rem;
+      color: #ffffff;
+    }
+
+    .download-card p {
+      color: #94a3b8;
+      max-width: 440px;
+      margin: 0 auto 2rem auto;
+      line-height: 1.6;
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 1.1rem;
+      font-weight: 600;
+      padding: 0.95rem 2.2rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-download:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(34, 197, 94, 0.45);
+    }
+
+    .meta-info {
+      margin-top: 1.25rem;
+      font-size: 0.82rem;
+      color: #64748b;
+    }
+
+    /* Responsive Adjustments for Mobile */
+    @media (max-width: 900px) {
+      .main-container {
+        grid-template-columns: 1fr;
+      }
+      .ad-panel {
+        height: 110px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Night Sky & Black Owl Vector -->
+  <div class="sky-bg">
+    <div class="stars"></div>
+    <div class="moon"></div>
+
+    <div class="owl-flight-path">
+      <svg class="owl-svg" viewBox="0 0 140 90" xmlns="http://www.w3.org/2000/svg">
+        <!-- Left Wing -->
+        <path class="wing-left" d="M68,46 C48,18 22,12 4,26 C18,36 34,42 52,50 Z" />
+        <!-- Right Wing -->
+        <path class="wing-right" d="M72,46 C92,18 118,12 136,26 C122,36 106,42 88,50 Z" />
+        <!-- Owl Body & Tail -->
+        <path d="M63,34 C63,27 77,27 77,34 L79,56 L70,68 L61,56 Z" />
+        <!-- Ear Tufts -->
+        <polygon points="64,30 62,23 67,28" />
+        <polygon points="76,30 78,23 73,28" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header>
+    <div class="brand">OwlRd</div>
+    <nav>
+      <a href="#download" class="nav-item active">Download</a>
+      <span class="nav-item disabled" title="Not available yet">
+        About <span class="badge">Soon</span>
+      </span>
+      <span class="nav-item disabled" title="Not available yet">
+        Tutorial <span class="badge">Soon</span>
+      </span>
+    </nav>
+  </header>
+
+  <!-- Main Content: Left Ad | Center Download | Right Ad -->
+  <main class="main-container">
+    <!-- Ad Panel 1 -->
+    <aside class="ad-panel" id="ad-slot-left">
+      <span>Ad Space 1</span>
+      <p>Paste your ad network script here later</p>
+    </aside>
+
+    <!-- Main Download Section -->
+    <section class="download-card" id="download">
+      <h1>Download OwlRd</h1>
+      <p>Fast, clean, and lightweight PDF reader built for Android. Get the latest official release directly below.</p>
+      
+      <!-- Replace 'app-release.apk' with your actual APK filename -->
+      <a href="app-release.apk" download="OwlRd.apk" class="btn-download">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Download APK
+      </a>
+
+      <div class="meta-info">Android 8.0+ • Direct APK Install</div>
+    </section>
+
+    <!-- Ad Panel 2 -->
+    <aside class="ad-panel" id="ad-slot-right">
+      <span>Ad Space 2</span>
+      <p>Paste your ad network script here later</p>
+    </aside>
+  </main>
+
+</body>
+</html>
